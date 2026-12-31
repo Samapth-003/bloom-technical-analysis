@@ -1,0 +1,390 @@
+{
+  "quotes": [
+    {
+      "entity": "IN-0001",
+      "source": "Fictional close",
+      "at": "2026-12-29T10:00:00Z",
+      "price": 1424.4
+    },
+    {
+      "entity": "IN-0001",
+      "source": "Fictional close",
+      "at": "2026-12-28T10:00:00Z",
+      "price": 1449.65
+    },
+    {
+      "entity": "IN-0001",
+      "source": "Fictional close",
+      "at": "2026-12-25T10:00:00Z",
+      "price": 1471.01
+    },
+    {
+      "entity": "IN-0001",
+      "source": "Fictional close",
+      "at": "2026-12-24T10:00:00Z",
+      "price": 1485.39
+    },
+    {
+      "entity": "IN-0001",
+      "source": "Fictional close",
+      "at": "2026-12-23T10:00:00Z",
+      "price": 1491.1
+    },
+    {
+      "entity": "IN-0001",
+      "source": "Fictional close",
+      "at": "2026-12-22T10:00:00Z",
+      "price": 1488.12
+    },
+    {
+      "entity": "IN-0001",
+      "source": "Fictional close",
+      "at": "2026-12-21T10:00:00Z",
+      "price": 1478.01
+    },
+    {
+      "entity": "IN-0001",
+      "source": "Fictional close",
+      "at": "2026-12-18T10:00:00Z",
+      "price": 1463.49
+    },
+    {
+      "entity": "IN-0001",
+      "source": "Fictional close",
+      "at": "2026-12-17T10:00:00Z",
+      "price": 1447.69
+    },
+    {
+      "entity": "IN-0002",
+      "source": "Fictional close",
+      "at": "2026-12-29T10:00:00Z",
+      "price": 853.1
+    },
+    {
+      "entity": "IN-0002",
+      "source": "Fictional close",
+      "at": "2026-12-28T10:00:00Z",
+      "price": 863.45
+    },
+    {
+      "entity": "IN-0002",
+      "source": "Fictional close",
+      "at": "2026-12-25T10:00:00Z",
+      "price": 869.98
+    },
+    {
+      "entity": "IN-0002",
+      "source": "Fictional close",
+      "at": "2026-12-24T10:00:00Z",
+      "price": 871.23
+    },
+    {
+      "entity": "IN-0002",
+      "source": "Fictional close",
+      "at": "2026-12-23T10:00:00Z",
+      "price": 866.65
+    },
+    {
+      "entity": "IN-0002",
+      "source": "Fictional close",
+      "at": "2026-12-22T10:00:00Z",
+      "price": 856.71
+    },
+    {
+      "entity": "IN-0002",
+      "source": "Fictional close",
+      "at": "2026-12-21T10:00:00Z",
+      "price": 842.88
+    },
+    {
+      "entity": "IN-0002",
+      "source": "Fictional close",
+      "at": "2026-12-18T10:00:00Z",
+      "price": 827.25
+    },
+    {
+      "entity": "IN-0002",
+      "source": "Fictional close",
+      "at": "2026-12-17T10:00:00Z",
+      "price": 812.12
+    },
+    {
+      "entity": "IN-0003",
+      "source": "Fictional close",
+      "at": "2026-12-29T10:00:00Z",
+      "price": 524.35
+    },
+    {
+      "entity": "IN-0003",
+      "source": "Fictional close",
+      "at": "2026-12-28T10:00:00Z",
+      "price": 525.7
+    },
+    {
+      "entity": "IN-0003",
+      "source": "Fictional close",
+      "at": "2026-12-25T10:00:00Z",
+      "price": 524.93
+    },
+    {
+      "entity": "IN-0003",
+      "source": "Fictional close",
+      "at": "2026-12-24T10:00:00Z",
+      "price": 521.44
+    },
+    {
+      "entity": "IN-0003",
+      "source": "Fictional close",
+      "at": "2026-12-23T10:00:00Z",
+      "price": 515.14
+    },
+    {
+      "entity": "IN-0003",
+      "source": "Fictional close",
+      "at": "2026-12-22T10:00:00Z",
+      "price": 506.56
+    },
+    {
+      "entity": "IN-0003",
+      "source": "Fictional close",
+      "at": "2026-12-21T10:00:00Z",
+      "price": 496.74
+    },
+    {
+      "entity": "IN-0003",
+      "source": "Fictional close",
+      "at": "2026-12-18T10:00:00Z",
+      "price": 487.04
+    },
+    {
+      "entity": "IN-0003",
+      "source": "Fictional close",
+      "at": "2026-12-17T10:00:00Z",
+      "price": 478.91
+    },
+    {
+      "entity": "IN-0004",
+      "source": "Fictional close",
+      "at": "2026-12-29T10:00:00Z",
+      "price": 2198.75
+    },
+    {
+      "entity": "IN-0004",
+      "source": "Fictional close",
+      "at": "2026-12-28T10:00:00Z",
+      "price": 2194.04
+    },
+    {
+      "entity": "IN-0004",
+      "source": "Fictional close",
+      "at": "2026-12-25T10:00:00Z",
+      "price": 2185.27
+    },
+    {
+      "entity": "IN-0004",
+      "source": "Fictional close",
+      "at": "2026-12-24T10:00:00Z",
+      "price": 2170.27
+    },
+    {
+      "entity": "IN-0004",
+      "source": "Fictional close",
+      "at": "2026-12-23T10:00:00Z",
+      "price": 2148.73
+    },
+    {
+      "entity": "IN-0004",
+      "source": "Fictional close",
+      "at": "2026-12-22T10:00:00Z",
+      "price": 2122.52
+    },
+    {
+      "entity": "IN-0004",
+      "source": "Fictional close",
+      "at": "2026-12-21T10:00:00Z",
+      "price": 2095.4
+    },
+    {
+      "entity": "IN-0004",
+      "source": "Fictional close",
+      "at": "2026-12-18T10:00:00Z",
+      "price": 2072.25
+    },
+    {
+      "entity": "IN-0004",
+      "source": "Fictional close",
+      "at": "2026-12-17T10:00:00Z",
+      "price": 2057.98
+    },
+    {
+      "entity": "IN-0005",
+      "source": "Fictional close",
+      "at": "2026-12-29T10:00:00Z",
+      "price": 670.4
+    },
+    {
+      "entity": "IN-0005",
+      "source": "Fictional close",
+      "at": "2026-12-28T10:00:00Z",
+      "price": 671.94
+    },
+    {
+      "entity": "IN-0005",
+      "source": "Fictional close",
+      "at": "2026-12-25T10:00:00Z",
+      "price": 673.56
+    },
+    {
+      "entity": "IN-0005",
+      "source": "Fictional close",
+      "at": "2026-12-24T10:00:00Z",
+      "price": 674.33
+    },
+    {
+      "entity": "IN-0005",
+      "source": "Fictional close",
+      "at": "2026-12-23T10:00:00Z",
+      "price": 673.81
+    },
+    {
+      "entity": "IN-0005",
+      "source": "Fictional close",
+      "at": "2026-12-22T10:00:00Z",
+      "price": 672.2
+    },
+    {
+      "entity": "IN-0005",
+      "source": "Fictional close",
+      "at": "2026-12-21T10:00:00Z",
+      "price": 670.26
+    },
+    {
+      "entity": "IN-0005",
+      "source": "Fictional close",
+      "at": "2026-12-18T10:00:00Z",
+      "price": 669.08
+    },
+    {
+      "entity": "IN-0005",
+      "source": "Fictional close",
+      "at": "2026-12-17T10:00:00Z",
+      "price": 669.78
+    },
+    {
+      "entity": "IN-0006",
+      "source": "Fictional close",
+      "at": "2026-12-29T10:00:00Z",
+      "price": 392.2
+    },
+    {
+      "entity": "IN-0006",
+      "source": "Fictional close",
+      "at": "2026-12-28T10:00:00Z",
+      "price": 396.84
+    },
+    {
+      "entity": "IN-0006",
+      "source": "Fictional close",
+      "at": "2026-12-25T10:00:00Z",
+      "price": 401.49
+    },
+    {
+      "entity": "IN-0006",
+      "source": "Fictional close",
+      "at": "2026-12-24T10:00:00Z",
+      "price": 405.37
+    },
+    {
+      "entity": "IN-0006",
+      "source": "Fictional close",
+      "at": "2026-12-23T10:00:00Z",
+      "price": 408.02
+    },
+    {
+      "entity": "IN-0006",
+      "source": "Fictional close",
+      "at": "2026-12-22T10:00:00Z",
+      "price": 409.38
+    },
+    {
+      "entity": "IN-0006",
+      "source": "Fictional close",
+      "at": "2026-12-21T10:00:00Z",
+      "price": 409.73
+    },
+    {
+      "entity": "IN-0006",
+      "source": "Fictional close",
+      "at": "2026-12-18T10:00:00Z",
+      "price": 409.63
+    },
+    {
+      "entity": "IN-0006",
+      "source": "Fictional close",
+      "at": "2026-12-17T10:00:00Z",
+      "price": 409.7
+    },
+    {
+      "uid": "demo-01-756",
+      "entity": "IN-0006",
+      "at": "2026-12-30T10:00:00Z",
+      "source": "Simulated tape",
+      "url": null,
+      "price": 399.45,
+      "previous_close": 392.2,
+      "volume": 64700
+    },
+    {
+      "uid": "demo-01-630",
+      "entity": "IN-0005",
+      "at": "2026-12-30T10:00:00Z",
+      "source": "Simulated tape",
+      "url": null,
+      "price": 659.52,
+      "previous_close": 670.4,
+      "volume": 75800
+    },
+    {
+      "uid": "demo-01-504",
+      "entity": "IN-0004",
+      "at": "2026-12-30T10:00:00Z",
+      "source": "Simulated tape",
+      "url": null,
+      "price": 2216.5,
+      "previous_close": 2198.75,
+      "volume": 64700
+    },
+    {
+      "uid": "demo-01-378",
+      "entity": "IN-0003",
+      "at": "2026-12-30T10:00:00Z",
+      "source": "Simulated tape",
+      "url": null,
+      "price": 532.97,
+      "previous_close": 524.35,
+      "volume": 56700
+    },
+    {
+      "uid": "demo-01-252",
+      "entity": "IN-0002",
+      "at": "2026-12-30T10:00:00Z",
+      "source": "Simulated tape",
+      "url": null,
+      "price": 846.55,
+      "previous_close": 853.1,
+      "volume": 36300
+    },
+    {
+      "uid": "demo-01-126",
+      "entity": "IN-0001",
+      "at": "2026-12-30T10:00:00Z",
+      "source": "Simulated tape",
+      "url": null,
+      "price": 1453.23,
+      "previous_close": 1424.4,
+      "volume": 9600
+    }
+  ],
+  "entity": "IN-0001",
+  "window": 5
+}

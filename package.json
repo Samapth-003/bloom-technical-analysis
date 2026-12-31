@@ -1,0 +1,20 @@
+{
+  "name": "bloom-technical-analysis",
+  "version": "0.1.0",
+  "description": "Bloom Technical Analysis",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test index.test.js",
+    "example": "node cli.js example.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": "github:Samapth-003/bloom-technical-analysis",
+  "files": [
+    "index.js",
+    "cli.js",
+    "example.json"
+  ]
+}
