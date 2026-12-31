@@ -11,7 +11,11 @@
   "engines": {
     "node": ">=20"
   },
-  "repository": "github:Samapth-003/bloom-technical-analysis",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Samapth-003/bloom-infrastructure.git",
+    "directory": "terminal/packages/bloom-technical-analysis"
+  },
   "files": [
     "index.js",
     "cli.js",
