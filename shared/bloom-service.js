@@ -33,13 +33,16 @@ export const bearer = (req) => /^Bearer ([\x21-\x7e]{1,512})$/.exec(req.headers.
 async function readBody(req) {
   if (!/^application\/json\b/i.test(req.headers["content-type"] ?? "")) throw new BloomError("INVALID_INPUT", "Send JSON with Content-Type: application/json");
   const tooLarge = () => new BloomError("TOO_LARGE", "The request is larger than 4 MiB");
-  if (Number(req.headers["content-length"]) > MAX_BODY) throw tooLarge();
+  // Read past the limit without keeping it. Closing mid-upload would reset the connection and lose the reply.
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
-    if ((size += chunk.length) > MAX_BODY) throw tooLarge();
-    chunks.push(chunk);
+    size += chunk.length;
+    if (size > 16 * MAX_BODY) throw tooLarge();
+    if (size <= MAX_BODY) chunks.push(chunk);
+    else chunks.length = 0;
   }
+  if (size > MAX_BODY) throw tooLarge();
   try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks))); } catch { throw new BloomError("INVALID_INPUT", "The request is not valid JSON"); }
 }
 
@@ -70,7 +73,7 @@ export function createApp(routes, { log = () => {} } = {}) {
     method, handler,
     re: new RegExp("^" + path.replace(/[.]/g, "\\.").replace(/:(\w+)/g, "(?<$1>[^/]+)").replace(/\*$/, "(?<rest>.*)") + "$"),
   }));
-  return createServer(async (req, res) => {
+  return createServer({ requestTimeout: 60000 }, async (req, res) => {
     try {
       let url;
       try { url = new URL(req.url, "http://local"); } catch { throw new BloomError("INVALID_INPUT", "Invalid address"); }

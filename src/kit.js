@@ -153,7 +153,8 @@ function line(o) {
     const g = svg("svg", { height: H, viewBox: `0 0 ${W} ${H}` });
     for (const t of tk) add(g, [svg("line", { x1: L, x2: W - R, y1: sy(t), y2: sy(t), stroke: "var(--grid)" }), svg("text", { x: L - 6, y: sy(t) + 4, "text-anchor": "end" }, af(t))]);
     const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L) / 95))));
-    for (let i = 0; i < n; i += every) { if (i && sx(i) > W - 34) break; g.append(svg("text", { x: sx(i), y: H - 6, "text-anchor": i ? "middle" : "start" }, o.x[i])); }
+    let used = -99;
+    for (let i = 0; i < n; i += o.xs ? 1 : every) { if (i && sx(i) > W - 34) break; if (o.xs && sx(i) - used < 46) continue; used = sx(i) + (i ? 0 : 20); g.append(svg("text", { x: sx(i), y: H - 6, "text-anchor": i ? "middle" : "start" }, o.x[i])); }
     for (const m of o.marks || []) { add(g, [svg("line", { x1: L, x2: W - R, y1: sy(m.value), y2: sy(m.value), stroke: "var(--muted)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }), svg("text", { x: W - R, y: sy(m.value) - 5, "text-anchor": "end", class: "strong" }, m.name)]); }
     if (o.candles) { const bw = Math.max(1, Math.min(14, ((W - L - R) / n) * 0.66)); o.candles.forEach((b, i) => { const up = b.close >= b.open, c = up ? "var(--up)" : "var(--down)", x = sx(i), y1 = sy(Math.max(b.open, b.close)), y2 = sy(Math.min(b.open, b.close)); add(g, [svg("line", { x1: x, x2: x, y1: sy(b.high), y2: sy(b.low), stroke: c }), bw >= 2 && svg("rect", { x: x - bw / 2, y: y1, width: bw, height: Math.max(1, y2 - y1), fill: up ? "var(--surface)" : c, stroke: c })]); }); }
     for (const s of series) {
@@ -217,7 +218,7 @@ function app(o) {
   space = o.id + ".";
   const main = mountPage({ title: o.name, description: o.about, sample: false });
   const nav = el("div", { class: "tabs", role: "tablist", "aria-label": "Sections" }), status = el("p", { class: "status", "aria-live": "polite" }), bar = el("div", { class: "databar" }), view = el("div", { role: "tabpanel", id: "view" });
-  let data, own = {}, active = null, framed = null;
+  let data, own = {}, active = null, framed = null, stuck = null;
   const kinds = o.data?.kinds || [];
   const ctx = {
     get data() { return data; }, get own() { return own; }, store,
@@ -236,14 +237,19 @@ function app(o) {
       return { node: out, now, run: () => { clearTimeout(wait); wait = setTimeout(now, 120); } };
     },
     refresh: () => open(active), /* refuses data the tool can't use, and leaves what was there */
-    setData(id, value) { const next = { ...own, [id]: value }; o.data.build(next); own = next; store.set("own", own); rebuild(); },
+    setData(id, value) { const next = { ...own, [id]: value }; o.data.build(next); own = next; keep(); rebuild(); },
   };
+  let given = []; // kinds the dashboard sends again each time, so they are not saved here
+  const keep = () => store.set("own", Object.fromEntries(Object.entries(own).filter(([k]) => !given.includes(k))));
   function rebuild() {
-    try { data = o.data.build(own); } catch (e) { own = {}; data = o.data.build(own); warn(e); }
+    const strict = framed?.mode === "live"; // live dashboard: say what is missing, never fill in sample data
+    try { data = o.data.build(strict ? { ...Object.fromEntries(kinds.map((k) => [k.id, []])), ...own } : own); stuck = null; }
+    catch (e) { if (strict) { data = null; stuck = e; } else { own = {}; data = o.data.build(own); warn(e); } }
     const mine = kinds.filter((k) => own[k.id]).map((k) => k.label.toLowerCase()), sample = framed ? framed.mode !== "live" : !mine.length;
     bar.className = "databar " + (sample ? "sample" : "own");
-    status.replaceChildren(el("b", {}, framed ? (sample ? "Sample data" : "Dashboard data") : sample ? "Sample data" : "Your data"), framed ? (mine.length ? ` from your Bloom dashboard: ${mine.join(", ")}.` : " because the dashboard sent nothing this tool can use.") : mine.length ? ` in use for ${mine.join(", ")}.${mine.length < kinds.length ? " Everything else is sample data." : ""}` : " with made-up companies and prices. Load your own to use this for real.");
-    bar.replaceChildren(status, ...(framed ? [] : [el("button", { class: "primary", type: "button", onclick: loader }, "Load data"), ...(mine.length ? [el("button", { type: "button", onclick: () => { own = {}; store.remove("own"); rebuild(); } }, "Back to sample")] : [])]));
+    const labels = (ids) => kinds.filter((k) => ids.includes(k.id)).map((k) => k.label.toLowerCase()).join(", "), absent = framed ? labels((framed.missing ?? []).filter((id) => !own[id])) : "";
+    status.replaceChildren(...(framed ? [el("b", {}, sample ? "Sample data" : "Dashboard data"), mine.length ? `: ${mine.join(", ")}.` : sample ? " with made-up companies and prices." : ".", absent && ` Not connected: ${absent}.`] : [el("b", {}, sample ? "Sample data" : "Your data"), mine.length ? ` in use for ${mine.join(", ")}.${mine.length < kinds.length ? " Everything else is sample data." : ""}` : " with made-up companies and prices. Load your own to use this for real."]).filter(Boolean));
+    bar.replaceChildren(status, ...(!framed || !sample ? [el("button", { class: "primary", type: "button", onclick: loader }, "Load data")] : []), ...(!framed && mine.length ? [el("button", { type: "button", onclick: () => { own = {}; store.remove("own"); rebuild(); } }, "Back to sample")] : []));
     if (active) open(active);
   }
   function warn(e) { const box = errorBox(e); view.before(box); setTimeout(() => box.remove(), 12000); }
@@ -254,7 +260,7 @@ function app(o) {
       try {
         const next = { ...own, [kind.id]: kind.read(txt, name) };
         o.data.build(next); own = next;
-        const kept = store.set("own", own); d.close(); rebuild();
+        const kept = keep(); d.close(); rebuild();
         if (!kept) { const m = message("The data is loaded for this visit. This browser can't keep it for next time, so load the file again when you return."); view.before(m); setTimeout(() => m.remove(), 15000); }
       } catch (e) { out.replaceChildren(errorBox(e)); }
     };
@@ -271,6 +277,7 @@ function app(o) {
     const t = o.tabs.find((x) => x.id === id) || o.tabs[0]; active = t.id;
     for (const b of nav.children) { const on = b.id === "tab-" + t.id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = b.offsetLeft - nav.offsetLeft - 40; }
     view.setAttribute("aria-labelledby", "tab-" + t.id);
+    if (o.data && !data && !t.free) { view.replaceChildren(message("This needs data that isn't connected or loaded yet. ", stuck instanceof BloomError ? stuck.message + "." : "")); return; }
     try { view.replaceChildren(...[t.render(ctx)].flat(Infinity).filter(Boolean)); } catch (e) { view.replaceChildren(errorBox(e)); }
   }
   o.tabs.forEach((t) => nav.append(el("button", { type: "button", role: "tab", id: "tab-" + t.id, "aria-controls": "view", onclick: () => { try { history.replaceState(null, "", "#" + t.id); } catch { /* inside a sandbox */ } open(t.id); } }, t.label)));
@@ -278,8 +285,9 @@ function app(o) {
   window.addEventListener("hashchange", () => open(location.hash.slice(1)));
   main.append(nav, ...(o.data ? [bar] : []), view, el("footer", { class: "foot" }, (o.foot || []).map((p) => el("p", {}, p)), el("p", {}, "For study and record keeping. This is not investment or tax advice, and it places no orders.")));
   const inFrame = connectFrame(({ input, context }) => {
-    framed = context || {};
-    own = Object.fromEntries(kinds.filter((k) => Array.isArray(input[k.id]) && input[k.id].length).map((k) => [k.id, input[k.id]]));
+    framed = context || {}; const kept = framed.mode === "live" ? store.get("own", {}) : {};
+    own = { ...(C.isObject(kept) ? kept : {}), ...Object.fromEntries(kinds.filter((k) => Array.isArray(input[k.id]) && input[k.id].length).map((k) => [k.id, input[k.id]])) };
+    given = kinds.filter((k) => Array.isArray(input[k.id]) && input[k.id].length).map((k) => k.id);
     if (framed.instrument) ctx.instrument = framed.instrument;
     if (o.data) rebuild();
   });
