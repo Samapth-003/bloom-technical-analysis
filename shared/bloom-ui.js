@@ -22,18 +22,34 @@ export function h(tag, props = {}, ...children) {
 }
 export const clear = (el, ...children) => { el.replaceChildren(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false)); return el; };
 
-/** Storage that never throws. In the dashboard frame it lasts for the visit only. */
+/**
+ * Storage that never throws. Inside the dashboard the browser blocks a page's own storage, so the dashboard keeps the
+ * values. It hands them over in the frame's name, which a page can read before its first line runs.
+ */
+const SHELF = "bloom:store:";
 const memory = new Map();
+const bridge = (() => {
+  try {
+    if (window.parent === window || !window.name.startsWith(SHELF)) return null;
+    return new Map(Object.entries(JSON.parse(window.name.slice(SHELF.length))));
+  } catch { return null; }
+})();
+function shelve(key, text) {
+  if (text === null) bridge.delete(key); else bridge.set(key, text);
+  window.name = SHELF + JSON.stringify(Object.fromEntries(bridge));
+  window.parent.postMessage({ type: "bloom:store", key, value: text }, "*");
+}
 export const storage = {
   get(key, fallback = null) {
-    try { const v = localStorage.getItem("bloom." + key); if (v !== null) return JSON.parse(v); } catch { /* blocked or damaged */ }
+    try { const v = bridge ? bridge.get(key) ?? null : localStorage.getItem("bloom." + key); if (v !== null) return JSON.parse(v); } catch { /* blocked or damaged */ }
     return memory.has(key) ? memory.get(key) : fallback;
   },
   set(key, value) {
+    if (bridge) { const text = JSON.stringify(value); if (bridge.get(key) !== text) shelve(key, text); return true; }
     memory.set(key, value);
     try { localStorage.setItem("bloom." + key, JSON.stringify(value)); return true; } catch { return false; }
   },
-  remove(key) { memory.delete(key); try { localStorage.removeItem("bloom." + key); } catch { /* blocked */ } },
+  remove(key) { memory.delete(key); if (bridge) return shelve(key, null); try { localStorage.removeItem("bloom." + key); } catch { /* blocked */ } },
 };
 
 export const isDark = () => {
@@ -288,6 +304,24 @@ export function connectFrame(callback) {
   new ResizeObserver(() => tell({ type: "bloom:height", height: Math.ceil(document.body.getBoundingClientRect().height) })).observe(document.body);
   tell({ type: "bloom:ready" });
   return true;
+}
+/** Gives a result to the dashboard, which passes it to the functions that read this one. Does nothing when opened alone. */
+export function shareResult(name, records) {
+  if (window.parent !== window) window.parent.postMessage({ type: "bloom:output", name, records }, "*");
+}
+let asked = 0;
+/** Asks the dashboard to save records in this function. Resolves to { received, changed, companies }. */
+export function saveThroughDashboard(records) {
+  const ask = ++asked;
+  return new Promise((done, fail) => {
+    const hear = (e) => {
+      if (e.source !== window.parent || e.data?.type !== "bloom:saved" || e.data.ask !== ask) return;
+      removeEventListener("message", hear);
+      if (e.data.error) fail(new BloomError(e.data.error.code, e.data.error.message)); else done(e.data.result);
+    };
+    addEventListener("message", hear);
+    window.parent.postMessage({ type: "bloom:save", ask, records }, "*");
+  });
 }
 /** Header for a function opened on its own. Returns the main element to fill. */
 export function mountPage({ title, description, sample = true, segment = null }) {

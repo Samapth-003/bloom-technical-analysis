@@ -102,7 +102,7 @@ tbody tr:last-child > * { border-bottom: 0; } tbody th { font-weight: 560; }
 /* Page frame for a function opened on its own */
 .page-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); background: var(--surface); border-bottom: 1px solid var(--line); }
 .page { max-width: 1180px; margin: 0 auto; padding: 24px 16px calc(40px + env(safe-area-inset-bottom)); display: grid; gap: 20px; }
-.page > * { min-width: 0; } .framed .page-bar { display: none; } .framed .page { padding-top: 4px; padding-inline: 2px; max-width: none; }
+.page > * { min-width: 0; } .framed .page-bar, .framed .page > .stack:first-child > h1 { display: none; } .framed .page { padding-top: 4px; padding-inline: 2px; max-width: none; overflow-x: clip; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 1.125rem; letter-spacing: -.02em; color: var(--ink); text-decoration: none; }
 .brand svg { width: 28px; height: 28px; color: var(--marigold); flex: none; }
 .cols { display: grid; gap: 20px; } .cols > * { min-width: 0; }
