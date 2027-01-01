@@ -145,6 +145,15 @@ export function transaction(db, work) {
   try { const out = work(); db.exec("COMMIT"); return out; } catch (e) { db.exec("ROLLBACK"); throw e; }
 }
 
+/** Where a page of a view ended, so the next one can start there without counting past earlier records. */
+const cursorOf = (r) => Buffer.from(JSON.stringify([r.ts, r.uid, r.subject])).toString("base64url");
+function readCursor(text) {
+  try {
+    const [ts, uid, subject, ...rest] = JSON.parse(Buffer.from(text, "base64url").toString());
+    if (Number.isSafeInteger(ts) && typeof uid === "string" && typeof subject === "string" && !rest.length) return [ts, uid, subject];
+  } catch { /* refused below */ }
+  throw new BloomError("INVALID_INPUT", "Use the next value of the page before", { field: "after" });
+}
 const whole = (value, fallback, min, max, name) => {
   if (value === null) return fallback;
   const n = /^\d{1,9}$/.test(value) ? Number(value) : NaN;
@@ -237,10 +246,10 @@ export async function createService({ manifest: raw, rules, sample = [], root, k
       return value;
     };
     const view = ({ req, query }) => {
-      const subject = subjectOf(query);
-      const limit = whole(query.get("limit"), 2000, 1, 5000, "limit"), offset = whole(query.get("offset"), 0, 0, 1e9, "offset");
+      const subject = subjectOf(query), after = query.has("after") ? readCursor(query.get("after")) : null;
+      const limit = whole(query.get("limit"), 2000, 1, after ? 20000 : 5000, "limit"), offset = whole(query.get("offset"), 0, 0, 1e9, "offset");
       const from = query.has("from") ? parseTime(query.get("from")) : null, to = query.has("to") ? parseTime(query.get("to")) : null;
-      const id = JSON.stringify([subject, limit, offset, from, to]);
+      const id = JSON.stringify([subject, limit, offset, from, to, after]);
       const etag = `W/"${sha(boot + revision + id).toString("base64url").slice(0, 20)}"`;
       if (req.headers["if-none-match"] === etag) return reply("", { status: 304, headers: { ETag: etag } });
       let body = cache.get(id);
@@ -249,15 +258,20 @@ export async function createService({ manifest: raw, rules, sample = [], root, k
         if (subject !== null) { clauses.push("subject=?"); args.push(subject); }
         if (from !== null) { clauses.push("ts>=?"); args.push(from); }
         if (to !== null) { clauses.push("ts<=?"); args.push(to); }
+        const filter = clauses.length ? " WHERE " + clauses.join(" AND ") : "";
+        const { total } = db.prepare("SELECT count(*) AS total FROM records" + filter).get(...args);
+        if (after) { clauses.push("ts<=?", "(ts<? OR uid<? OR (uid=? AND subject>?))"); args.push(after[0], after[0], after[1], after[1], after[2]); }
         const where = clauses.length ? " WHERE " + clauses.join(" AND ") : "";
-        const { total } = db.prepare("SELECT count(*) AS total FROM records" + where).get(...args);
-        const rows = db.prepare(`SELECT body, collected FROM records${where} ORDER BY ts DESC, uid DESC, subject LIMIT ? OFFSET ?`).all(...args, limit, offset);
+        // One more than asked for shows whether anything follows.
+        const rows = db.prepare(`SELECT body, collected, ts, uid, subject FROM records${where} ORDER BY ts DESC, uid DESC, subject LIMIT ? OFFSET ?`).all(...args, limit + 1, offset), more = rows.length > limit;
+        if (more) rows.pop();
         const records = rows.map((r) => JSON.parse(r.body));
         body = JSON.stringify({
-          ...about, total, offset, limit, more: offset + rows.length < total,
+          ...about, total, offset, limit, more, ...(more ? { next: cursorOf(rows.at(-1)) } : {}),
           collectedAt: rows.reduce((m, r) => (m === null || r.collected > m ? r.collected : m), null),
-          records, summary: summarize(records),
+          records, ...(after ? {} : { summary: summarize(records) }),
         });
+        if (after) return reply(body);
         if (cache.size > 50) cache.delete(cache.keys().next().value);
         cache.set(id, body);
       }
