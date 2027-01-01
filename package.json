@@ -1,24 +1,23 @@
 {
   "name": "bloom-technical-analysis",
-  "version": "0.1.0",
-  "description": "Bloom Technical Analysis",
-  "main": "index.js",
-  "type": "commonjs",
+  "version": "2.0.0",
+  "description": "Charts and indicators for Indian shares and indices from daily prices, with splits and bonus issues adjusted.",
+  "type": "module",
+  "private": true,
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
   "scripts": {
-    "test": "node --test index.test.js",
-    "example": "node cli.js example.json"
+    "start": "node server.js",
+    "test": "node --test \"test/*.test.js\"",
+    "example": "node cli.js src/sample.json"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Samapth-003/bloom-infrastructure.git",
-    "directory": "terminal/packages/bloom-technical-analysis"
-  },
-  "files": [
-    "index.js",
-    "cli.js",
-    "example.json"
-  ]
+    "url": "git+https://github.com/Samapth-003/bloom-technical-analysis.git"
+  }
 }
