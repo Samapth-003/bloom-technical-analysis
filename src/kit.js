@@ -244,7 +244,7 @@ function app(o) {
   function rebuild() {
     const strict = framed?.mode === "live"; // live dashboard: say what is missing, never fill in sample data
     try { data = o.data.build(strict ? { ...Object.fromEntries(kinds.map((k) => [k.id, []])), ...own } : own); stuck = null; }
-    catch (e) { if (strict) { data = null; stuck = e; } else { own = {}; data = o.data.build(own); warn(e); } }
+    catch (e) { if (strict) { data = null; stuck = e; } else { own = {}; data = o.data.build(own); if (!framed) warn(e); } }
     const mine = kinds.filter((k) => own[k.id]).map((k) => k.label.toLowerCase()), sample = framed ? framed.mode !== "live" : !mine.length;
     bar.className = "databar " + (sample ? "sample" : "own");
     const labels = (ids) => kinds.filter((k) => ids.includes(k.id)).map((k) => k.label.toLowerCase()).join(", "), absent = framed ? labels((framed.missing ?? []).filter((id) => !own[id])) : "";

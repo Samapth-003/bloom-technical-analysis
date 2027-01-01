@@ -27,3 +27,5 @@ dialog{border:1px solid var(--line);border-radius:12px;padding:20px;width:min(62
 .heat td{text-align:center!important;padding:8px 6px}.notice,.error{margin:0 0 16px}
 .more{grid-column:1/-1}.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--primary);font-size:.9375rem;font-weight:560}@media(min-width:900px){.controls .more summary{display:none}}
 @media (max-width:420px){.tile{flex-basis:45%}}
+.leg{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:10px 14px 14px;margin:0 0 12px}.leg legend{font-weight:600;padding:0 4px}.leg .fields{grid-template-columns:repeat(auto-fill,minmax(min(46%,130px),1fr))}.leg>button{margin-top:10px}.strong{font-weight:700}
+.story{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;margin:0 0 12px}.story h3{margin:6px 0;font-size:1.05rem;overflow-wrap:anywhere}.story p{margin:0 0 8px;color:var(--muted)}.meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:.875rem;color:var(--muted)}.meta b{color:var(--ink)}.meta .up{color:var(--up)}.meta .down{color:var(--down)}.meta .tag{margin:0}
