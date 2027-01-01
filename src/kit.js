@@ -2,7 +2,7 @@
  All outside text reaches the page through textContent, never as markup. */
 import * as C from "./lib.js";
 import { BloomError } from "../shared/bloom-core.js";
-import { h as el, mountPage, connectFrame, storage, download as save } from "../shared/bloom-ui.js";
+import { h as el, mountPage, connectFrame, storage, shareResult, download as save } from "../shared/bloom-ui.js";
 const svg = el;
 function add(node, kids) { node.append(...kids.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false)); return node; }
 /* ---- saved settings: private to this browser ---- */
@@ -237,10 +237,15 @@ function app(o) {
       return { node: out, now, run: () => { clearTimeout(wait); wait = setTimeout(now, 120); } };
     },
     refresh: () => open(active), /* refuses data the tool can't use, and leaves what was there */
-    setData(id, value) { const next = { ...own, [id]: value }; o.data.build(next); own = next; keep(); rebuild(); },
+    setData(id, value) {
+      const next = { ...own, [id]: value }; o.data.build(next);
+      // Rows added to a list the dashboard supplies are kept apart, because that list arrives again and again.
+      if (sent[id] && Array.isArray(value)) { const from = new Set(sent[id]); store.set("added", { ...store.get("added", {}), [id]: value.filter((r) => !from.has(r)) }); }
+      own = next; keep(); rebuild();
+    },
   };
-  let given = []; // kinds the dashboard sends again each time, so they are not saved here
-  const keep = () => store.set("own", Object.fromEntries(Object.entries(own).filter(([k]) => !given.includes(k))));
+  let sent = {}; // lists the dashboard sends again each time, so they are not saved here
+  const keep = () => store.set("own", Object.fromEntries(Object.entries(own).filter(([k]) => !sent[k])));
   function rebuild() {
     const strict = framed?.mode === "live"; // live dashboard: say what is missing, never fill in sample data
     try { data = o.data.build(strict ? { ...Object.fromEntries(kinds.map((k) => [k.id, []])), ...own } : own); stuck = null; }
@@ -249,7 +254,9 @@ function app(o) {
     bar.className = "databar " + (sample ? "sample" : "own");
     const labels = (ids) => kinds.filter((k) => ids.includes(k.id)).map((k) => k.label.toLowerCase()).join(", "), absent = framed ? labels((framed.missing ?? []).filter((id) => !own[id])) : "";
     status.replaceChildren(...(framed ? [el("b", {}, sample ? "Sample data" : "Dashboard data"), mine.length ? `: ${mine.join(", ")}.` : sample ? " with made-up companies and prices." : ".", absent && ` Not connected: ${absent}.`] : [el("b", {}, sample ? "Sample data" : "Your data"), mine.length ? ` in use for ${mine.join(", ")}.${mine.length < kinds.length ? " Everything else is sample data." : ""}` : " with made-up companies and prices. Load your own to use this for real."]).filter(Boolean));
-    bar.replaceChildren(status, ...(!framed || !sample ? [el("button", { class: "primary", type: "button", onclick: loader }, "Load data")] : []), ...(!framed && mine.length ? [el("button", { type: "button", onclick: () => { own = {}; store.remove("own"); rebuild(); } }, "Back to sample")] : []));
+    bar.replaceChildren(status, ...(!framed || !sample ? [el("button", { class: "primary", type: "button", onclick: loader }, "Load data")] : []), ...(!framed && mine.length ? [el("button", { type: "button", onclick: () => { own = {}; store.remove("own"); rebuild(); } }, "Back to sample")] : []),
+      ...(framed && (Object.keys(own).some((k) => !sent[k] && own[k]) || Object.keys(store.get("added", {})).length) ? [el("button", { type: "button", onclick: (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = "1"; e.target.textContent = "Press again to remove"; return; } store.remove("own"); store.remove("added"); own = { ...sent }; rebuild(); } }, "Remove what I added")] : []));
+    if (framed && o.share) { let out = {}; try { out = data ? o.share(ctx) : {}; } catch { /* shown on the page itself */ } for (const k of o.shares) shareResult(k, out[k] ?? []); }
     if (active) open(active);
   }
   function warn(e) { const box = errorBox(e); view.before(box); setTimeout(() => box.remove(), 12000); }
@@ -285,9 +292,10 @@ function app(o) {
   window.addEventListener("hashchange", () => open(location.hash.slice(1)));
   main.append(nav, ...(o.data ? [bar] : []), view, el("footer", { class: "foot" }, (o.foot || []).map((p) => el("p", {}, p)), el("p", {}, "For study and record keeping. This is not investment or tax advice, and it places no orders.")));
   const inFrame = connectFrame(({ input, context }) => {
-    framed = context || {}; const kept = framed.mode === "live" ? store.get("own", {}) : {};
-    own = { ...(C.isObject(kept) ? kept : {}), ...Object.fromEntries(kinds.filter((k) => Array.isArray(input[k.id]) && input[k.id].length).map((k) => [k.id, input[k.id]])) };
-    given = kinds.filter((k) => Array.isArray(input[k.id]) && input[k.id].length).map((k) => k.id);
+    framed = context || {}; const kept = store.get("own", {}), added = store.get("added", {});
+    sent = Object.fromEntries(kinds.filter((k) => Array.isArray(input[k.id]) && input[k.id].length).map((k) => [k.id, input[k.id]]));
+    own = { ...(C.isObject(kept) ? kept : {}), ...sent };
+    for (const [k, list] of Object.entries(C.isObject(added) ? added : {})) if (Array.isArray(list)) own[k] = [...(own[k] ?? []), ...list];
     if (framed.instrument) ctx.instrument = framed.instrument;
     if (o.data) rebuild();
   });
