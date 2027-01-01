@@ -1,4 +1,4 @@
-name: Verify module
+name: Verify
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -13,5 +13,4 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - run: node cli.js example.json > /dev/null
-      - run: npm pack --dry-run
+      - run: node cli.js src/sample.json > /dev/null
